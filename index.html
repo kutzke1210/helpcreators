@@ -1,0 +1,1694 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HelpCreators — Estúdio de crescimento para criadores</title>
+<meta name="description" content="Suite 100% front-end de ferramentas para criadores de conteúdo crescerem nas redes sociais.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2316a34a'/%3E%3Cstop offset='1' stop-color='%2322c55e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M10 85 L40 25 L60 55 L75 10 L90 85 Z' fill='url(%23g)'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f0f5f1;
+  --bg2:#ffffff;
+  --card:#ffffff;
+  --card2:#f7faf8;
+  --border:#e0e9e3;
+  --border2:#cddad1;
+  --text:#12241b;
+  --muted:#5c7266;
+  --a1:#16a34a;
+  --a2:#15803d;
+  --a3:#4ade80;
+  --a4:#0d9488;
+  --good:#10b981;
+  --warn:#ca8a04;
+  --bad:#dc2626;
+  --grad:linear-gradient(135deg,#16a34a,#22c55e);
+  --shadow:0 12px 40px rgba(16,40,26,.10);
+  --radius:16px;
+  --font:ui-sans-serif,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--font);
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  font-size:15px;
+  line-height:1.5;
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:-1;
+  background:
+    radial-gradient(800px 400px at 85% -5%, rgba(22,163,74,.10), transparent 60%),
+    radial-gradient(700px 380px at -10% 15%, rgba(74,222,128,.07), transparent 60%),
+    radial-gradient(600px 300px at 50% 110%, rgba(52,211,153,.05), transparent 60%);
+}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:#b9cec2;border-radius:8px;border:2px solid var(--bg)}
+::selection{background:rgba(34,197,94,.45)}
+
+/* ---------- Layout ---------- */
+.app{display:flex;min-height:100vh}
+.sidebar{
+  width:248px;flex:0 0 248px;
+  background:linear-gradient(180deg,#08130c,#060a08);
+  border-right:1px solid #12241b;
+  padding:22px 14px;
+  display:flex;flex-direction:column;gap:8px;
+  position:sticky;top:0;height:100vh;
+  overflow-y:auto;
+  z-index:60;
+}
+.sidebar .brand{color:#fff}
+.sidebar .brand b{background:linear-gradient(135deg,#4ade80,#22c55e);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sidebar .nav a{color:#9db3a6}
+.sidebar .nav a:hover{color:#fff;background:rgba(255,255,255,.06)}
+.sidebar .nav a.active svg{color:#4ade80}
+.sidebar .nav-label{color:#8fa399}
+.sidebar .side-foot{border-top-color:#1c3a28}
+.sidebar .side-foot .muted{color:#8fa399}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 18px;font-weight:800;font-size:20px;letter-spacing:-.3px}
+.brand .logo{
+  width:34px;height:34px;border-radius:10px;
+  background:var(--grad);
+  display:grid;place-items:center;
+  box-shadow:0 6px 18px rgba(34,197,94,.4);
+}
+.brand .logo svg{width:18px;height:18px}
+.brand b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.nav-label{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);padding:10px 10px 4px;opacity:.8}
+.nav a{
+  display:flex;align-items:center;gap:11px;
+  padding:10px 12px;border-radius:11px;
+  color:var(--muted);text-decoration:none;
+  font-weight:500;font-size:14px;
+  border:1px solid transparent;
+  transition:.18s;
+}
+.nav a svg{width:18px;height:18px;flex:0 0 18px;opacity:.9}
+.nav a:hover{color:var(--text);background:rgba(18,36,27,.06)}
+.nav a.active{
+  color:#fff;background:linear-gradient(135deg,rgba(34,197,94,.25),rgba(74,222,128,.18));
+  border-color:rgba(34,197,94,.35);
+}
+.nav a.active svg{color:var(--a1)}
+.side-foot{margin-top:auto;padding:12px 10px 4px;border-top:1px solid var(--border)}
+.side-foot .muted{font-size:11px;color:var(--muted)}
+
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{
+  display:flex;align-items:center;gap:14px;
+  padding:16px 28px;
+  border-bottom:1px solid var(--border);
+  background:rgba(255,255,255,.75);
+  backdrop-filter:blur(10px);
+  position:sticky;top:0;z-index:40;
+}
+.topbar h1{font-size:20px;font-weight:750;letter-spacing:-.2px;flex:1}
+.menu-btn{display:none}
+.streak{
+  display:flex;align-items:center;gap:8px;
+  padding:7px 14px;border-radius:999px;
+  background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.35);
+  color:#15803d;font-weight:600;font-size:13px;
+  white-space:nowrap;
+}
+.streak svg{width:15px;height:15px}
+.credits{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:6px 13px;border-radius:999px;
+  background:rgba(255,255,255,.7);
+  border:1px solid var(--border2);
+  color:var(--muted);font-size:12.5px;font-weight:600;
+  white-space:nowrap;
+}
+.credits svg{width:15px;height:15px;color:var(--a1);flex:0 0 15px}
+@media(max-width:900px){.credits{display:none}}
+.content{flex:1;padding:28px;max-width:1180px;width:100%;margin:0 auto}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:55;opacity:0;pointer-events:none;transition:.2s}
+body.nav-open .overlay{opacity:1;pointer-events:auto}
+
+/* ---------- Views ---------- */
+.view{display:none;animation:fade .28s ease}
+.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ---------- Cards / UI ---------- */
+.card{
+  background:linear-gradient(180deg,var(--card),var(--card2));
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:22px;
+  box-shadow:var(--shadow);
+}
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:980px){.g4{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:680px){.g2,.g3,.g4{grid-template-columns:1fr}.content{padding:18px}.topbar{padding:12px 16px}}
+
+.hero{
+  background:linear-gradient(120deg,#052e16,#0d3b21 45%,#16a34a);
+  border-radius:22px;padding:34px 34px 30px;margin-bottom:22px;
+  color:#fff;position:relative;overflow:hidden;
+}
+.hero::after{content:"";position:absolute;right:-60px;top:-60px;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.12)}
+.hero::before{content:"";position:absolute;right:60px;bottom:-90px;width:200px;height:200px;border-radius:50%;background:rgba(0,0,0,.15)}
+.hero h2{font-size:26px;font-weight:800;letter-spacing:-.5px;line-height:1.25;position:relative;z-index:1}
+.hero p{opacity:.92;max-width:600px;margin-top:8px;position:relative;z-index:1;font-size:15px}
+.hero input{
+  margin-top:16px;padding:10px 16px;border-radius:12px;border:none;outline:none;
+  font-size:15px;font-weight:600;min-width:240px;background:rgba(255,255,255,.92);
+  color:#111;position:relative;z-index:1;
+}
+.hero .pill{
+  display:inline-flex;align-items:center;gap:8px;margin-top:16px;padding:8px 14px;border-radius:999px;
+  background:rgba(255,255,255,.18);font-size:13px;font-weight:600;position:relative;z-index:1;
+}
+
+label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin:0 0 6px;letter-spacing:.2px}
+input[type=text],input[type=number],input[type=time],select,textarea{
+  width:100%;padding:11px 13px;border-radius:11px;
+  background:var(--card2);border:1px solid var(--border2);
+  color:var(--text);font-size:14.5px;font-family:inherit;outline:none;
+  transition:border .15s, box-shadow .15s;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--a1);box-shadow:0 0 0 3px rgba(34,197,94,.18)}
+select option{background:var(--card)}
+textarea{resize:vertical;min-height:90px}
+.field{margin-bottom:14px}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:11px 18px;border-radius:11px;border:none;cursor:pointer;
+  font-weight:650;font-size:14px;font-family:inherit;color:#fff;
+  background:var(--grad);background-size:150% 150%;
+  transition:.2s;box-shadow:0 6px 18px rgba(34,197,94,.28);
+}
+.btn:hover{transform:translateY(-1px);background-position:100% 50%;box-shadow:0 10px 24px rgba(34,197,94,.38)}
+.btn:active{transform:translateY(0)}
+.btn.ghost{background:transparent;border:1px solid var(--border2);color:var(--text);box-shadow:none}
+.btn.ghost:hover{background:rgba(18,36,27,.05);border-color:var(--a1)}
+.btn.sm{padding:7px 12px;font-size:13px;border-radius:9px}
+.btn.danger{background:linear-gradient(135deg,#dc2626,#b91c1c);box-shadow:0 6px 18px rgba(255,107,107,.25)}
+.btn.full{width:100%}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap}
+
+.hint{font-size:12.5px;color:var(--muted);margin-top:6px}
+.stat{
+  background:linear-gradient(180deg,var(--card),var(--card2));
+  border:1px solid var(--border);border-radius:var(--radius);
+  padding:18px 20px;box-shadow:var(--shadow);
+  position:relative;overflow:hidden;
+}
+.stat::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--grad)}
+.stat .k{font-size:12.5px;color:var(--muted);font-weight:600}
+.stat .v{font-size:26px;font-weight:800;letter-spacing:-.5px;margin-top:4px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat .s{font-size:12px;color:var(--muted);margin-top:2px}
+.stat.good .v{background:linear-gradient(135deg,#0d9488,#10b981);-webkit-background-clip:text;background-clip:text}
+.stat.warn .v{background:linear-gradient(135deg,#ca8a04,#d9a406);-webkit-background-clip:text;background-clip:text}
+.stat.bad .v{background:linear-gradient(135deg,#dc2626,#b91c1c);-webkit-background-clip:text;background-clip:text}
+
+.section-title{font-size:22px;font-weight:750;letter-spacing:-.4px;margin:8px 0 4px}
+.section-sub{color:var(--muted);font-size:14px;margin-bottom:20px}
+.mb{margin-bottom:20px}
+.mt{margin-top:20px}
+
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;font-size:12px;font-weight:600;background:rgba(22,163,74,.10);border:1px solid rgba(22,163,74,.30);color:#166534}
+.chip.green{background:rgba(16,185,129,.10);border-color:rgba(16,185,129,.30);color:#0f766e}
+.chip.amber{background:rgba(202,138,4,.10);border-color:rgba(202,138,4,.30);color:#854d0e}
+.chip.red{background:rgba(220,38,38,.08);border-color:rgba(220,38,38,.28);color:#b91c1c}
+.chip.blue{background:rgba(13,148,136,.10);border-color:rgba(13,148,136,.30);color:#0f766e}
+.chip.pink{background:rgba(34,197,94,.10);border-color:rgba(34,197,94,.30);color:#166534}
+
+.list-item{
+  display:flex;align-items:center;gap:12px;
+  background:var(--card2);border:1px solid var(--border);
+  border-radius:12px;padding:12px 14px;margin-top:10px;
+}
+.list-item .icon{flex:0 0 36px;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:rgba(34,197,94,.15);color:var(--a1)}
+.list-item .icon svg{width:18px;height:18px}
+.list-item b{display:block;font-size:14.5px}
+.list-item small{color:var(--muted);font-size:12.5px}
+
+.result-box{
+  margin-top:16px;background:var(--card2);border:1px solid var(--border);
+  border-radius:12px;padding:16px;position:relative;
+}
+.result-box .rb-tag{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--a2);font-weight:700}
+.result-box h4{font-size:16px;margin:6px 0 8px;line-height:1.4}
+.result-box ol,.result-box ul{margin-left:18px;font-size:14px;color:#3a4f44}
+.result-box li{margin:5px 0}
+.result-box .cta{margin-top:10px;font-weight:650;color:var(--a4)}
+.copy-btn{position:absolute;top:12px;right:12px}
+
+.hook{background:var(--card2);border:1px solid var(--border);border-radius:11px;padding:14px 16px;margin-top:10px;cursor:pointer;transition:.15s;font-size:14.5px;line-height:1.5}
+.hook:hover{border-color:var(--a2);background:rgba(74,222,128,.07);transform:translateX(4px)}
+.hook small{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.6px;margin-bottom:4px}
+
+/* Calendar */
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin-top:14px}
+@media(max-width:900px){.cal-grid{grid-template-columns:repeat(2,1fr)}}
+.cal-day{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:12px;min-height:150px}
+.cal-day h5{font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin-bottom:8px;display:flex;justify-content:space-between}
+.cal-day h5 .count{color:var(--a2)}
+.cal-item{
+  font-size:12.5px;padding:7px 9px;border-radius:8px;margin-bottom:6px;
+  background:rgba(34,197,94,.12);border-left:3px solid var(--a1);color:#33503f;
+  display:flex;justify-content:space-between;gap:6px;align-items:flex-start;
+}
+.cal-item .t{font-weight:600}
+.cal-item .del{cursor:pointer;color:var(--muted);font-size:13px;line-height:1;background:none;border:none}
+.cal-item .del:hover{color:var(--bad)}
+.cal-item.reel{border-color:var(--a2);background:rgba(74,222,128,.07)}
+.cal-item.carrossel{border-color:var(--a3);background:rgba(134,239,172,.10)}
+.cal-item.story{border-color:var(--a4);background:rgba(52,211,153,.10)}
+.cal-item.video{border-color:var(--good);background:rgba(45,212,167,.10)}
+
+/* Table */
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);padding:8px 10px;border-bottom:1px solid var(--border2)}
+.tbl td{padding:10px;border-bottom:1px solid var(--border)}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .del{cursor:pointer;color:var(--muted);background:none;border:none;font-size:15px}
+.tbl .del:hover{color:var(--bad)}
+
+/* Ring gauge */
+.ring-wrap{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+.ring{position:relative;width:150px;height:150px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .bg{fill:none;stroke:#dde8e1;stroke-width:11}
+.ring .fg{fill:none;stroke:url(#gradRing);stroke-width:11;stroke-linecap:round;transition:stroke-dashoffset .6s ease}
+.ring-center{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.ring-center b{font-size:30px;font-weight:800;display:block}
+.ring-center span{font-size:11px;color:var(--muted)}
+
+/* Checklist */
+.check{display:flex;gap:12px;align-items:flex-start;padding:13px 14px;background:var(--card2);border:1px solid var(--border);border-radius:12px;margin-top:10px;cursor:pointer;transition:.15s}
+.check:hover{border-color:var(--border2)}
+.check input{accent-color:var(--a1);width:18px;height:18px;margin-top:2px;flex:0 0 18px;cursor:pointer}
+.check.done{opacity:.55}
+.check.done h5{text-decoration:line-through}
+.check h5{font-size:14px}
+.check p{font-size:12.5px;color:var(--muted);margin-top:2px}
+
+/* Tool cards */
+.tool-card{
+  background:linear-gradient(180deg,var(--card),var(--card2));
+  border:1px solid var(--border);border-radius:var(--radius);padding:20px;
+  cursor:pointer;transition:.18s;box-shadow:var(--shadow);
+  display:flex;flex-direction:column;gap:8px;
+}
+.tool-card:hover{transform:translateY(-3px);border-color:var(--a1);box-shadow:0 16px 40px rgba(34,197,94,.18)}
+.tool-card .ico{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--grad)}
+.tool-card .ico svg{width:20px;height:20px;color:#fff}
+.tool-card b{font-size:15.5px}
+.tool-card span{font-size:13px;color:var(--muted);line-height:1.45}
+
+.chart-box{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:16px;margin-top:16px}
+.chart-box svg{width:100%;height:auto;display:block}
+.chart-legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:12.5px;color:var(--muted)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:middle}
+
+.video-frame{
+  background:#000;border:1px solid var(--border2);border-radius:12px;overflow:hidden;
+  display:grid;place-items:center;aspect-ratio:16/9;position:relative;
+}
+.video-frame video,.video-frame canvas{width:100%;height:100%;max-height:70vh;object-fit:contain;display:block}
+.filter-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.fbtn{
+  padding:9px 6px;border-radius:10px;cursor:pointer;text-align:center;
+  background:var(--card2);border:1px solid var(--border2);
+  color:var(--muted);font-size:12px;font-weight:600;font-family:inherit;
+  transition:.15s;
+}
+.fbtn:hover{color:var(--text);border-color:var(--border2);background:rgba(18,36,27,.05)}
+.fbtn.active{
+  color:#fff;border-color:transparent;
+  background:linear-gradient(135deg,rgba(34,197,94,.85),rgba(74,222,128,.7));
+  box-shadow:0 6px 16px rgba(34,197,94,.35);
+  transform:translateY(-1px);
+}
+.cam-badge{
+  position:absolute;top:10px;left:10px;z-index:3;
+  padding:5px 12px;border-radius:999px;font-size:12px;font-weight:650;
+  background:rgba(8,12,9,.72);border:1px solid rgba(255,255,255,.14);color:#eef3f0;
+  backdrop-filter:blur(6px);pointer-events:none;
+}
+.cam-rectimer{
+  position:absolute;top:10px;right:10px;z-index:3;
+  display:none;align-items:center;gap:7px;
+  padding:5px 12px;border-radius:999px;
+  background:rgba(229,72,77,.16);border:1px solid rgba(229,72,77,.5);
+  color:#ffb3b3;font-size:12px;font-weight:700;letter-spacing:.4px;
+  pointer-events:none;
+}
+.cam-rectimer.show{display:flex}
+.cam-rectimer .rec-dot{width:9px;height:9px;border-radius:50%;background:#e5484d;animation:recPulse 1s infinite}
+@keyframes recPulse{0%,100%{opacity:1}50%{opacity:.25}}
+.cam-count{
+  position:absolute;inset:0;z-index:3;display:none;place-items:center;
+  font-size:120px;font-weight:800;color:#fff;
+  text-shadow:0 8px 40px rgba(0,0,0,.65);
+  pointer-events:none;
+}
+.cam-count.show{display:grid}
+.cam-hint{
+  position:absolute;bottom:12px;left:50%;transform:translateX(-50%);z-index:3;
+  display:none;padding:7px 14px;border-radius:999px;font-size:12.5px;font-weight:600;
+  background:rgba(8,12,9,.78);border:1px solid rgba(255,255,255,.14);color:#c6ceca;
+  white-space:nowrap;pointer-events:none;
+}
+.cam-hint.show{display:block}
+.cam-load{
+  position:absolute;inset:0;z-index:4;display:none;place-items:center;align-content:center;gap:14px;
+  background:rgba(6,10,8,.84);backdrop-filter:blur(6px);text-align:center;padding:20px;
+}
+.cam-load.show{display:grid}
+.cam-load .spinner{width:40px;height:40px;border-radius:50%;border:3px solid var(--border2);border-top-color:var(--a1);animation:spin 1s linear infinite;justify-self:center}
+@keyframes spin{to{transform:rotate(360deg)}}
+.cam-load b{font-size:13.5px;color:#d7e0db;font-weight:600;line-height:1.5}
+.cam-flash{position:absolute;inset:0;z-index:5;background:#fff;opacity:0;pointer-events:none}
+.cam-flash.go{animation:flash .5s ease}
+@keyframes flash{0%{opacity:.9}100%{opacity:0}}
+.btn.timer-on{background:linear-gradient(135deg,#ca8a04,#d9a406);box-shadow:0 6px 18px rgba(163,230,53,.3)}
+input[type=range]{padding:0;background:transparent;accent-color:var(--a1)}
+input[type=color]{padding:4px;height:42px;cursor:pointer}
+
+.tip-box{background:rgba(13,148,136,.06);border:1px solid rgba(13,148,136,.22);border-radius:12px;padding:14px 16px;font-size:13.5px;color:#116a4a;margin-top:14px;display:flex;gap:10px}
+.tip-box svg{flex:0 0 18px;width:18px;height:18px;color:var(--a4);margin-top:1px}
+
+.divider{height:1px;background:var(--border);margin:20px 0}
+.foot{
+  padding:22px 28px;border-top:1px solid var(--border);
+  color:var(--muted);font-size:12.5px;display:flex;gap:18px;align-items:center;flex-wrap:wrap;justify-content:space-between;
+}
+.foot b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* Toast */
+#toast{
+  position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(80px);
+  background:var(--card);border:1px solid var(--a1);color:var(--text);
+  padding:12px 22px;border-radius:12px;box-shadow:0 14px 40px rgba(16,40,26,.18);
+  font-weight:600;font-size:14px;z-index:200;opacity:0;transition:.3s;pointer-events:none;max-width:90vw;text-align:center;
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media(max-width:900px){
+  .sidebar{position:fixed;left:0;top:0;transform:translateX(-105%);transition:.25s;box-shadow:0 0 60px rgba(0,0,0,.6)}
+  body.nav-open .sidebar{transform:none}
+  .menu-btn{display:inline-flex}
+  .topbar{padding:12px 18px}
+}
+</style>
+<!-- Reconhecimento facial via CDN (100% front-end, sem servidor nem build) -->
+<!-- O bundle ES é carregado com import() dinâmico dentro de initFaceMesh() -->
+</head>
+<body>
+<div class="app">
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21 L9 6 L13 14 L18 4 L21 21 Z"/></svg></span>
+      Help<b>Creators</b>
+    </div>
+
+    <div class="nav-label">Estúdio</div>
+    <nav class="nav">
+      <a data-nav="home" class="active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h5v-6h4v6h5V9.5"/></svg>
+        Início
+      </a>
+      <a data-nav="projecao">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 17l5-6 4 3 6-8"/><path d="M15 6h3v3"/><path d="M3 3v18h18"/></svg>
+        Projeção de Crescimento
+      </a>
+      <a data-nav="engajamento">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M5 21c0-4 3-6.5 7-6.5s7 2.5 7 6.5"/></svg>
+        Taxa de Engajamento
+      </a>
+      <a data-nav="ideias">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 1 4 10.5c-.7.7-1 1.5-1 2.5h-6c0-1-.3-1.8-1-2.5A6 6 0 0 1 12 3Z"/></svg>
+        Gerador de Ideias
+      </a>
+      <a data-nav="ganchos">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12V8a4 4 0 1 1 8 0v4"/><path d="M5 12h14l-1.5 9h-11Z"/></svg>
+        Ganchos Virais
+      </a>
+      <a data-nav="calendario">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
+        Calendário
+      </a>
+    </nav>
+
+    <div class="nav-label">Ferramentas</div>
+    <nav class="nav">
+      <a data-nav="bio">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        Bio e Legendas
+      </a>
+      <a data-nav="auditoria">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 4v5c0 4.4-3 8-7 9-4-1-7-4.6-7-9V7Z"/><path d="m9 12 2 2 4-4"/></svg>
+        Auditoria do Perfil
+      </a>
+      <a data-nav="estudio">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        Estúdio de Câmera
+      </a>
+    </nav>
+
+    <div class="side-foot">
+      <div class="muted">Seus dados ficam salvos automaticamente no navegador.</div>
+      <div class="muted" style="margin-top:8px">© HelpCreators · Murilo, Renan e Gabriel</div>
+    </div>
+  </aside>
+
+  <div class="overlay" onclick="toggleNav(false)"></div>
+
+  <!-- ============ MAIN ============ -->
+  <div class="main">
+    <header class="topbar">
+      <button class="btn ghost menu-btn" onclick="toggleNav(true)">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <h1 id="pageTitle">Início</h1>
+      <span class="streak">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5h5L11 22l8.5-11.5h-5Z"/></svg>
+        <span id="streakLabel">0 dias seguidos</span>
+      
+      <span class="credits" title="Feito por Murilo Manfredini Alves, Renan Lima e Gabriel Kampmann">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>Murilo Manfredini Alves · Renan Lima · Gabriel Kampmann</span>
+      </span>
+    </header>
+
+    <main class="content">
+
+      <!-- ========== HOME ========== -->
+      <section id="home" class="view active">
+        <div class="hero">
+          <h2>Olá, <span id="nameDisplay">Criador(a)</span>. Bora crescer hoje?</h2>
+          <p>Este é o seu estúdio de crescimento: projeções, ideias, calendário, ganchos, hashtags e auditoria — tudo offline, no seu navegador.</p>
+          <input type="text" id="nameInput" placeholder="Digite seu nome de criador..." maxlength="40" onchange="saveName()" onblur="saveName()">
+          <div class="pill" id="homeTip"></div>
+        </div>
+
+        <div class="grid g4 mb">
+          <div class="stat good"><div class="k">Posts planejados</div><div class="v" id="stPosts">0</div><div class="s">no calendário da semana</div></div>
+          <div class="stat"><div class="k">Projeção em 90 dias</div><div class="v" id="stProj">—</div><div class="s">segundo seus últimos dados</div></div>
+          <div class="stat"><div class="k">Score da auditoria</div><div class="v" id="stAudit">0%</div><div class="s">da otimização do perfil</div></div>
+          <div class="stat warn"><div class="k">Capturas no estúdio</div><div class="v" id="stExp">0</div><div class="s">fotos e vídeos criados</div></div>
+        </div>
+
+        <div class="section-title">Atalhos rápidos</div>
+        <div class="section-sub">Abra uma ferramenta e comece agora mesmo.</div>
+        <div class="grid g3">
+          <div class="tool-card" onclick="go('projecao')"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 17l5-6 4 3 6-8"/></svg></span><b>Projetar crescimento</b><span>Descubra quando você chegará à sua meta de seguidores.</span></div>
+          <div class="tool-card" onclick="go('ideias')"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18h6M12 3a6 6 0 0 1 4 10.5c-.7.7-1 1.5-1 2.5h-6c0-1-.3-1.8-1-2.5A6 6 0 0 1 12 3Z"/></svg></span><b>Gerar ideia</b><span>Um blueprint completo de post em segundos.</span></div>
+          <div class="tool-card" onclick="go('ganchos')"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 12V8a4 4 0 1 1 8 0v4"/></svg></span><b>Ganchos virais</b><span>Fórmulas de abertura que prendem nos primeiros segundos.</span></div>
+          <div class="tool-card" onclick="go('estudio')"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span><b>Estúdio de câmera</b><span>Filtros engraçados no rosto, foto e vídeo ao vivo.</span></div>
+          <div class="tool-card" onclick="go('auditoria')"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l7 4v5c0 4.4-3 8-7 9-4-1-7-4.6-7-9V7Z"/></svg></span><b>Auditar perfil</b><span>Checklist com nota e plano de correção.</span></div>
+          <div class="tool-card" onclick="go('bio')"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span><b>Bio e legendas</b><span>Versões prontas de bio e legenda com 1 clique.</span></div>
+        </div>
+
+        <div class="divider"></div>
+        <div class="section-title">Sua estratégia em 5 passos</div>
+        <div class="grid g2">
+          <div class="list-item"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v3M3 12h3M12 21v-3M21 12h-3"/><circle cx="12" cy="12" r="4"/></svg></span><div><b>1. Defina sua meta realista</b><small>Use a Projeção para saber o que é possível.</small></div></div>
+          <div class="list-item"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 1 4 10.5c-.7.7-1 1.5-1 2.5h-6c0-1-.3-1.8-1-2.5A6 6 0 0 1 12 3Z"/></svg></span><div><b>2. Produza com intenção</b><small>Gere ideias e ganchos antes de apertar o record.</small></div></div>
+          <div class="list-item"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4"/></svg></span><div><b>3. Publique com consistência</b><small>Monte o calendário e não dependa de inspiração.</small></div></div>
+          <div class="list-item"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M5 21c0-4 3-6.5 7-6.5s7 2.5 7 6.5"/></svg></span><div><b>4. Meça o que importa</b><small>Engajamento > likes. Rastreie semanalmente.</small></div></div>
+          <div class="list-item"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l7 4v5c0 4.4-3 8-7 9-4-1-7-4.6-7-9V7Z"/></svg></span><div><b>5. Corrija o que trava</b><small>A Auditoria transforma o diagnóstico em ação.</small></div></div>
+          <div class="list-item"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 12V8a4 4 0 1 1 8 0v4"/><path d="M5 12h14l-1.5 9h-11Z"/></svg></span><div><b>Bônus: conteúdo velho novo de novo</b><small>Pegue seu melhor post e refaça em outro formato.</small></div></div>
+        </div>
+      </section>
+
+      <!-- ========== PROJEÇÃO ========== -->
+      <section id="projecao" class="view">
+        <div class="section-title">Projeção de Crescimento</div>
+        <div class="section-sub">Estime seu crescimento real com base no ritmo diário que você está mantendo.</div>
+        <div class="grid g3">
+          <div class="card">
+            <div class="field"><label>Seguidores atuais</label><input type="number" id="prCur" min="0" placeholder="ex: 12000"></div>
+            <div class="field"><label>Crescimento diário (%)</label><input type="number" id="prRate" min="0" max="100" step="0.01" placeholder="ex: 0.35"></div>
+            <div class="field"><label>Meta de seguidores (opcional)</label><input type="number" id="prGoal" min="0" placeholder="ex: 100000"></div>
+            <button class="btn full" onclick="calcProjection()">Calcular projeção</button>
+            <div class="hint">Dica: taxa diária de 0,3% é um bom ponto de partida. Meta semanal = divida o crescimento da semana por 7.</div>
+          </div>
+          <div class="card" style="grid-column:span 2">
+            <div class="grid g3">
+              <div class="stat"><div class="k">Em 30 dias</div><div class="v" id="pr30">—</div><div class="s" id="pr30s">preencha os dados</div></div>
+              <div class="stat"><div class="k">Em 90 dias</div><div class="v" id="pr90">—</div><div class="s" id="pr90s">—</div></div>
+              <div class="stat"><div class="k">Em 365 dias</div><div class="v" id="pr365">—</div><div class="s" id="pr365s">—</div></div>
+            </div>
+            <div class="chart-box" id="prChart"><div class="hint">Os resultados aparecerão aqui.</div></div>
+            <div class="tip-box" id="prTip"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== ENGAJAMENTO ========== -->
+      <section id="engajamento" class="view">
+        <div class="section-title">Taxa de Engajamento</div>
+        <div class="section-sub">Likes enganam. Engajamento é o que o algoritmo usa para decidir se o seu conteúdo vale a pena.</div>
+        <div class="grid g3">
+          <div class="card">
+            <div class="field">
+              <label>Base de cálculo</label>
+              <select id="egBase" onchange="calcEngagement()">
+                <option value="followers">Seguidores</option>
+                <option value="reach">Alcance (pessoas alcançadas)</option>
+              </select>
+            </div>
+            <div class="field"><label id="egBaseLabel">Seguidores</label><input type="number" id="egFol" min="0" placeholder="ex: 15000" oninput="calcEngagement()"></div>
+            <div class="field"><label>Likes</label><input type="number" id="egLike" min="0" placeholder="ex: 800" oninput="calcEngagement()"></div>
+            <div class="field"><label>Comentários</label><input type="number" id="egCom" min="0" placeholder="ex: 40" oninput="calcEngagement()"></div>
+            <div class="field"><label>Compartilhamentos</label><input type="number" id="egShare" min="0" placeholder="ex: 25" oninput="calcEngagement()"></div>
+            <div class="field"><label>Salvamentos</label><input type="number" id="egSave" min="0" placeholder="ex: 120" oninput="calcEngagement()"></div>
+          </div>
+          <div class="card">
+            <div class="ring-wrap">
+              <div class="ring">
+                <svg viewBox="0 0 120 120">
+                  <defs>
+                    <linearGradient id="gradRing" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#16a34a"/><stop offset="50%" stop-color="#22c55e"/><stop offset="100%" stop-color="#4ade80"/>
+                    </linearGradient>
+                  </defs>
+                  <circle class="bg" cx="60" cy="60" r="52"/>
+                  <circle class="fg" cx="60" cy="60" r="52" id="egRing" stroke-dasharray="326.7" stroke-dashoffset="326.7"/>
+                </svg>
+                <div class="ring-center"><b id="egPct">0%</b><span>engajamento</span></div>
+              </div>
+              <div>
+                <div class="section-sub" style="margin-bottom:8px">Interações totais</div>
+                <div class="k" style="font-size:26px;font-weight:800" id="egTotal">0</div>
+                <div class="hint">likes + comentários + compartilhamentos + salvamentos</div>
+              </div>
+            </div>
+            <div class="tip-box" id="egVerdict"></div>
+          </div>
+          <div class="card">
+            <div class="section-sub" style="margin-bottom:10px">Referência (sobre seguidores)</div>
+            <div class="list-item"><span class="chip green">4%+</span><div><b>Excelente</b><small>Algoritmo vai empurrar seu conteúdo. Diversifique formatos.</small></div></div>
+            <div class="list-item"><span class="chip blue">2–4%</span><div><b>Bom</b><small>Você está no caminho. Teste mais ganchos e CTAs.</small></div></div>
+            <div class="list-item"><span class="chip amber">1–2%</span><div><b>Médio</b><small>Reforce a consistência e peça interação no final dos posts.</small></div></div>
+            <div class="list-item"><span class="chip red">Abaixo de 1%</span><div><b>Precisa atenção</b><small>Reveja o público, os ganchos e o momento de publicação.</small></div></div>
+            <div class="hint mt">Alcance bom: 10%+. Sempre calcule sobre a mesma base para comparar posts iguais.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== IDEIAS ========== -->
+      <section id="ideias" class="view">
+        <div class="section-title">Gerador de Ideias</div>
+        <div class="section-sub">Combine nicho, formato e objetivo para gerar um blueprint completo de conteúdo.</div>
+        <div class="grid g3">
+          <div class="card">
+            <div class="field"><label>Nicho</label><select id="idNiche"></select></div>
+            <div class="field"><label>Formato</label>
+              <select id="idFormat">
+                <option value="reel">Reel / TikTok</option>
+                <option value="carrossel">Carrossel</option>
+                <option value="story">Story</option>
+                <option value="post">Post</option>
+                <option value="video">Vídeo longo</option>
+              </select>
+            </div>
+            <div class="field"><label>Objetivo</label>
+              <select id="idGoal">
+                <option value="alcance">Alcance</option>
+                <option value="engajamento">Engajamento</option>
+                <option value="autoridade">Autoridade</option>
+                <option value="vendas">Vendas</option>
+                <option value="comunidade">Comunidade</option>
+              </select>
+            </div>
+            <button class="btn full" onclick="genIdea()">Gerar ideia</button>
+            <div class="hint">Sem repetir: cada clique monta um plano diferente.</div>
+          </div>
+          <div class="card" style="grid-column:span 2">
+            <div id="ideaOut">
+              <div class="hint" style="margin:0">Escolha os parâmetros ao lado e clique em "Gerar ideia".</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== GANCHOS ========== -->
+      <section id="ganchos" class="view">
+        <div class="section-title">Ganchos Virais</div>
+        <div class="section-sub">A primeira linha (ou os 2 primeiros segundos) decide se alguém vai continuar lendo. Teste várias versões.</div>
+        <div class="grid g3">
+          <div class="card">
+            <div class="field"><label>Seu tema / assunto</label><input type="text" id="hkTopic" placeholder="ex: produtividade para criadores" maxlength="60"></div>
+            <button class="btn full" onclick="genHooks()">Gerar 10 ganchos</button>
+            <div class="hint">Clique em um gancho para copiar. Gere quantas rodadas quiser.</div>
+            <div class="divider"></div>
+            <div class="section-sub" style="margin:0">Regras de ouro do gancho</div>
+            <div class="list-item"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span><div><b>Prometa + Não entregue tudo</b><small>Deixe a resposta para depois do clique.</small></div></div>
+            <div class="list-item"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h16M4 15h16"/></svg></span><div><b>Fale com "você"</b><small>Gancho sobre o espectador, não sobre você.</small></div></div>
+            <div class="list-item"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 17l5-6 4 3 6-8"/></svg></span><div><b>Números concretos</b><small>"3 erros", "30 dias", "2x mais alcance".</small></div></div>
+          </div>
+          <div class="card" style="grid-column:span 2">
+            <div id="hkOut"><div class="hint" style="margin:0">Digite um tema e gere os ganchos.</div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== CALENDÁRIO ========== -->
+      <section id="calendario" class="view">
+        <div class="section-title">Calendário Semanal</div>
+        <div class="section-sub">Planeje a semana para nunca depender de inspiração de última hora. Tudo fica salvo.</div>
+        <div class="grid g4">
+          <div class="card">
+            <div class="field"><label>Dia da semana</label>
+              <select id="clDay">
+                <option value="0">Segunda</option><option value="1">Terça</option><option value="2">Quarta</option>
+                <option value="3">Quinta</option><option value="4">Sexta</option><option value="5">Sábado</option><option value="6">Domingo</option>
+              </select>
+            </div>
+            <div class="field"><label>Horário</label><input type="time" id="clTime" value="19:00"></div>
+            <div class="field"><label>Título / tema</label><input type="text" id="clTitle" placeholder="ex: Reel — 3 erros de produtividade" maxlength="80"></div>
+            <div class="field"><label>Formato</label>
+              <select id="clFormat">
+                <option value="reel">Reel</option><option value="carrossel">Carrossel</option>
+                <option value="story">Story</option><option value="post">Post</option><option value="video">Vídeo longo</option>
+              </select>
+            </div>
+            <button class="btn full" onclick="addCal()">Adicionar post</button>
+            <div class="hint" id="clCount"></div>
+          </div>
+          <div class="card" style="grid-column:span 3">
+            <div class="cal-grid" id="calGrid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== BIO & LEGENDAS ========== -->
+      <section id="bio" class="view">
+        <div class="section-title">Bio e Legendas</div>
+        <div class="section-sub">Sua bio precisa responder em 5 segundos: quem você é, para quem, e o que você entrega.</div>
+        <div class="grid g2">
+          <div class="card">
+            <div class="section-sub" style="margin-bottom:10px">Gerador de Bio</div>
+            <div class="field"><label>Seu nome / marca</label><input type="text" id="biName" placeholder="ex: Júlia Moura"></div>
+            <div class="field"><label>Nicho</label><input type="text" id="biNiche" placeholder="ex: nutrição funcional"></div>
+            <div class="field"><label>Público-alvo</label><input type="text" id="biAud" placeholder="ex: mulheres 25-40 que treinam"></div>
+            <div class="field"><label>Diferenciais (separados por vírgula)</label><input type="text" id="biDiff" placeholder="ex: receitas práticas, 10 anos de estudo, sem terrorismo"></div>
+            <div class="field"><label>Chamada para ação</label><input type="text" id="biCta" placeholder="ex: Salve as receitas e chama na DM"></div>
+            <button class="btn full" onclick="genBio()">Gerar 3 versões de bio</button>
+          </div>
+          <div class="card">
+            <div class="section-sub" style="margin-bottom:10px">Gerador de Legenda</div>
+            <div class="field"><label>Formato da legenda</label>
+              <select id="caFormat">
+                <option value="reel">Vídeo curto</option><option value="carrossel">Carrossel</option><option value="story">Story</option><option value="post">Post de foto</option>
+              </select>
+            </div>
+            <div class="field"><label>Tom</label>
+              <select id="caTone">
+                <option value="direto">Direto e objetivo</option><option value="casual">Casual e próximo</option><option value="autoridade">Autoridade técnica</option><option value="historia">Conta uma história</option>
+              </select>
+            </div>
+            <div class="field"><label>Tema do conteúdo</label><input type="text" id="caTopic" placeholder="ex: 5 dicas para começar a correr"></div>
+            <div class="field"><label>Chamada para ação</label><input type="text" id="caCta" placeholder="ex: Comenta &quot;EU QUERO&quot; que eu mando o guia"></div>
+            <button class="btn full" onclick="genCaption()">Gerar 3 legendas</button>
+          </div>
+        </div>
+        <div class="card mt" id="biOut">
+          <div class="hint" style="margin:0">As versões geradas aparecem aqui, com botão de copiar.</div>
+        </div>
+      </section>
+
+      <!-- ========== ESTÚDIO DE CÂMERA ========== -->
+      <section id="estudio" class="view">
+        <div class="section-title">Estúdio de Câmera</div>
+        <div class="section-sub">Filtros de realidade aumentada que acompanham seu rosto em tempo real. Grave, fotografe, salve e compartilhe.</div>
+        <div class="grid g3">
+          <div class="card">
+            <div class="btn-row">
+              <button class="btn" id="camBtn" onclick="toggleCam()">Ligar câmera</button>
+              <button class="btn ghost" onclick="flipCam()">Virar câmera</button>
+            </div>
+            <div class="hint" id="camStatus">A câmera está desligada.</div>
+            <div class="divider"></div>
+            <div class="section-sub" style="margin:0 0 8px">Filtros engraçados</div>
+            <div class="filter-grid" id="filterGrid"></div>
+            <button class="btn ghost sm" style="margin-top:10px" onclick="randomFilter()">Surpreenda-me</button>
+            <div class="divider"></div>
+            <div class="section-sub" style="margin:0 0 8px">Áudio de fundo</div>
+            <div class="btn-row">
+              <button class="btn ghost" id="musicBtn" onclick="pickMusic()">Adicionar música</button>
+              <button class="btn ghost" id="musicStopBtn" style="display:none" onclick="stopMusic()">Parar</button>
+            </div>
+            <input type="file" id="musicFile" accept="audio/*" style="display:none" onchange="onMusicSelected(event)">
+            <div class="hint" id="musicHint" style="margin-bottom:10px">Escolha um arquivo (mp3, ogg, wav) para tocar e sair gravado junto com o vídeo.</div>
+            <div class="divider"></div>
+            <div class="btn-row">
+              <button class="btn" onclick="snapPhoto()">Tirar foto</button>
+              <button class="btn ghost" id="timerBtn" onclick="toggleTimer()">Timer 3s</button>
+              <button class="btn ghost" onclick="copyPhoto()">Copiar foto</button>
+            </div>
+            <button class="btn danger full mt" id="recBtn" onclick="toggleRec()">Gravar vídeo</button>
+            <div class="hint" id="recTimer"></div>
+          </div>
+          <div class="card" style="grid-column:span 2">
+            <div class="video-frame">
+              <canvas id="camCanvas"></canvas>
+              <div class="cam-badge" id="camBadge">Sem filtro</div>
+              <div class="cam-rectimer" id="camRec"><span class="rec-dot"></span><span id="camRecTxt">REC</span></div>
+              <div class="cam-count" id="camCount"></div>
+              <div class="cam-hint" id="camHint"></div>
+              <div class="cam-load" id="camLoad"><span class="spinner"></span><b>Carregando o modelo de reconhecimento facial...<br>Pode levar alguns segundos na primeira vez.</b></div>
+              <div class="cam-flash" id="camFlash"></div>
+            </div>
+            <div class="tip-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><div><b>Como funciona:</b> um modelo de reconhecimento mapeia 478 pontos do seu rosto a cada frame — os filtros giram, mudam de tamanho e acompanham os seus movimentos automaticamente. O modelo é baixado uma única vez (primeira visita precisa de internet). Sem conexão, o modelo não carrega e os filtros de imagem ficam indisponíveis. Foto sai em <b>.png</b>, vídeo em <b>.webm</b>.</div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== AUDITORIA ========== -->
+      <section id="auditoria" class="view">
+        <div class="section-title">Auditoria do Perfil</div>
+        <div class="section-sub">Responda com sinceridade. A nota mostra onde seu perfil está perdendo crescimento.</div>
+        <div class="grid g3">
+          <div class="card">
+            <div class="ring-wrap">
+              <div class="ring">
+                <svg viewBox="0 0 120 120">
+                  <circle class="bg" cx="60" cy="60" r="52"/>
+                  <circle class="fg" cx="60" cy="60" r="52" id="auRing" stroke-dasharray="326.7" stroke-dashoffset="326.7"/>
+                </svg>
+                <div class="ring-center"><b id="auPct">0%</b><span>nota do perfil</span></div>
+              </div>
+              <div>
+                <div class="section-sub" style="margin:0">Interpretação</div>
+                <div id="auLabel" class="k" style="font-size:18px;font-weight:700;margin-top:4px">Preencha abaixo</div>
+                <div id="auCount" class="hint"></div>
+              </div>
+            </div>
+            <div class="tip-box" id="auTip"></div>
+            <div class="divider"></div>
+            <button class="btn ghost sm" onclick="clearAudit()">Zerar respostas</button>
+          </div>
+          <div class="card" style="grid-column:span 2">
+            <div id="auList"></div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="foot">
+      <div><b>HelpCreators</b> — 100% front-end, seus dados não saem do seu navegador.</div>
+      <div>Feito por <b>Murilo Manfredini Alves, Renan Lima e Gabriel Kampmann</b></div>
+    </footer>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const store=(k,v)=>localStorage.setItem("cb_"+k,JSON.stringify(v));
+const load=(k,d)=>{try{const v=localStorage.getItem("cb_"+k);return v===null?d:JSON.parse(v)}catch(e){return d}};
+const fmt=n=>{if(!isFinite(n))return"—";return Math.round(n).toLocaleString("pt-BR")};
+const intV=v=>{const n=parseInt(String(v).replace(/\D/g,""),10);return isNaN(n)?0:n};
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+
+let uid=0;
+let _toastTimer=null;
+function toast(msg){
+  const t=$("toast");t.textContent=msg;t.classList.add("show");
+  clearTimeout(_toastTimer);_toastTimer=setTimeout(()=>t.classList.remove("show"),2200);
+}
+async function copyText(t){
+  try{await navigator.clipboard.writeText(t);toast("Copiado! Agora é colar e publicar.")}
+  catch(e){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();toast("Copiado!")}
+}
+
+const TITLES={
+  home:"Início",projecao:"Projeção de Crescimento",engajamento:"Taxa de Engajamento",ideias:"Gerador de Ideias",
+  ganchos:"Ganchos Virais",calendario:"Calendário",bio:"Bio e Legendas",
+  estudio:"Estúdio de Câmera",auditoria:"Auditoria do Perfil"
+};
+function toggleNav(open){document.body.classList.toggle("nav-open",open)}
+function go(id){switchView(id);if(window.innerWidth<901)toggleNav(false)}
+function switchView(id){
+  document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+  document.querySelectorAll(".nav a").forEach(a=>a.classList.toggle("active",a.dataset.nav===id));
+  $(id).classList.add("active");$("pageTitle").textContent=TITLES[id]||id;
+  window.scrollTo({top:0});
+  if(id==="home")renderHome();
+  if(id==="calendario")renderCal();
+}
+document.querySelectorAll(".nav a").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();go(a.dataset.nav)}));
+
+/* ---------- Streak ---------- */
+function todayStr(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function dateOffset(s,d){const p=s.split("-");const dt=new Date(+p[0],+p[1]-1,+p[2]+d);return dt.getFullYear()+"-"+String(dt.getMonth()+1).padStart(2,"0")+"-"+String(dt.getDate()).padStart(2,"0")}
+function bumpStreak(){
+  const st=load("streak",{last:"",count:0});const t=todayStr();
+  if(st.last!==t){
+    st.count=(st.last===dateOffset(t,-1))?st.count+1:1;st.last=t;store("streak",st);
+  }
+  const lbl=st.count===1?"1 dia seguido":st.count+" dias seguidos";
+  $("streakLabel").textContent=lbl;
+}
+
+/* ---------- Nome ---------- */
+function saveName(){
+  const v=$("nameInput").value.trim();
+  if(v){store("name",v);$("nameDisplay").textContent=v;toast("Nome salvo. Bom te ter por aqui!");}
+}
+function renderName(){
+  const n=load("name","");
+  if(n){$("nameDisplay").textContent=n;$("nameInput").value=n;}
+}
+
+/* ---------- Tips ---------- */
+const TIPS=[
+  "Não pare na primeira versão: gere 3 ganchos diferentes e escolha o melhor.",
+  "Seu melhor conteúdo é o que já performou. Refilma em outro formato.",
+  "Responda 100% dos comentários na primeira hora — o algoritmo observa isso.",
+  "Conteúdo que educa vende autoridade. Conteúdo que mostra bastidores vende confiança.",
+  "Siga a regra 70/20/10: 70% ensina, 20% entretém, 10% vende.",
+  "Poste todo dia? Não. Poste todo dia COM consistência de horário e tema.",
+  "O primeiro comentário do post pode ser feito por você: faça uma pergunta.",
+  "Analise semanalmente: o que deu certo, faça de novo e melhore.",
+  "Colabore com 1 criador do mesmo nicho a cada 2 semanas.",
+  "Uma foto da sua carinha na capa aumenta a memorização da marca.",
+];
+function renderHome(){
+  const cal=load("cal",[]);$("stPosts").textContent=cal.length;
+  const proj=load("proj",null);
+  $("stProj").textContent=proj&&proj[90]?fmt(proj[90]):"—";
+  const audit=load("audit",{});const items=AUDIT_ITEMS.length;
+  const done=Object.values(audit).filter(Boolean).length;
+  $("stAudit").textContent=Math.round(done/items*100)+"%";
+  const cam=load("cam",{p:0,v:0});
+  $("stExp").textContent=cam.p+cam.v;
+  const d=new Date();$("homeTip").textContent="Dica de hoje: "+TIPS[d.getDate()%TIPS.length];
+}
+
+/* ---------- Chart helper ---------- */
+function lineChart(el,values,color,labels){
+  const w=640,h=230,pad=34;const n=values.length;
+  if(n<2){el.innerHTML="<div class='hint'>Adicione mais pontos para ver o gráfico.</div>";return}
+  const max=Math.max(...values)*1.12,min=Math.min(0,...values);
+  const px=i=>pad+(i*(w-2*pad))/(n-1);
+  const py=v=>h-pad-((v-min)/(max-min))*(h-2*pad);
+  let grid="";
+  for(let g=0;g<=3;g++){const y=pad+(g*(h-2*pad))/3;grid+=`<line x1="${pad}" y1="${y}" x2="${w-pad}" y2="${y}" stroke="#cddad1" stroke-width="1" stroke-dasharray="3 5"/>`;}
+  let d=values.map((v,i)=>`${i?"L":"M"}${px(i).toFixed(1)} ${py(v).toFixed(1)}`).join(" ");
+  const area=`${d} L${(w-pad).toFixed(1)} ${(h-pad).toFixed(1)} L${pad} ${(h-pad).toFixed(1)} Z`;
+  const gid="g"+(++uid);
+  const last=values[n-1],first=values[0];
+  const midX=px(n-1),midY=py(last);
+  el.innerHTML=`<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet">
+    <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="${color}" stop-opacity=".35"/><stop offset="100%" stop-color="${color}" stop-opacity="0"/></linearGradient></defs>
+    ${grid}
+    <path d="${area}" fill="url(#${gid})"/>
+    <path d="${d}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="${midX}" cy="${midY}" r="4.5" fill="${color}"/>
+    <line x1="${midX}" y1="${midY}" x2="${midX}" y2="${h-pad}" stroke="${color}" stroke-width="1" stroke-dasharray="3 4" opacity=".6"/>
+    <text x="${w-pad}" y="${h-pad-6}" text-anchor="end" fill="#5c7266" font-size="11">${esc(fmt(last))}</text>
+  </svg>`;
+  if(labels){
+    let lab=labels.map((l,i)=>`<span style="width:${100/(n-1)}%;text-align:${i===0?"left":i===n-1?"right":"center"}">${esc(l)}</span>`).join("");
+    el.insertAdjacentHTML("beforeend",`<div class="chart-legend" style="display:flex">${lab}</div>`);
+  }
+  const delta=last-first;
+  el.insertAdjacentHTML("beforeend",`<div class="chart-legend"><span><span class="dot" style="background:${color}"></span>${fmt(delta>=0?"+":"")+fmt(delta)} no período</span></div>`);
+}
+
+/* ---------- Projeção ---------- */
+function calcProjection(){
+  const cur=intV($("prCur").value);
+  let rate=parseFloat($("prRate").value.replace(",","."));
+  if(isNaN(rate)||rate<0)rate=0;
+  const r=rate/100;
+  if(!cur){toast("Informe os seguidores atuais primeiro.");return}
+  const f=d=>Math.round(cur*Math.pow(1+r,d));
+  const v30=f(30),v90=f(90),v365=f(365);
+  $("pr30").textContent=fmt(v30);$("pr30s").textContent=(rate>0?("+"+rate+"%/dia") : "crescimento zero");
+  $("pr90").textContent=fmt(v90);$("pr90s").textContent="+"+fmt(v90-cur)+" novos";
+  $("pr365").textContent=fmt(v365);$("pr365s").textContent="+"+fmt(v365-cur)+" novos";
+  const points=[];const labels=[];
+  const days=365,step=Math.max(1,Math.round(days/40));
+  for(let d=0;d<=days;d+=step){points.push(f(d));labels.push(d===0?"hoje":(d+"d"));}
+  lineChart($("prChart"),points,"#22c55e",labels);
+  const tip=$("prTip");tip.style.display="flex";
+  const goal=intV($("prGoal").value);
+  if(goal>cur&&r>0){
+    const daysTo=Math.log(goal/cur)/Math.log(1+r);
+    tip.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v3M3 12h3M12 21v-3M21 12h-3"/><circle cx="12" cy="12" r="4"/></svg><div>Mantendo ${rate}% ao dia, você chega a <b>${fmt(goal)} seguidores</b> em aproximadamente <b>${Math.round(daysTo)} dias</b> (${Math.ceil(daysTo/30)} meses).</div>`;
+  }else if(goal>cur){
+    tip.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v3M3 12h3M12 21v-3M21 12h-3"/><circle cx="12" cy="12" r="4"/></svg><div>Informe um crescimento diário acima de zero para calcular o prazo até a meta.</div>`;
+  }else{
+    tip.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v3M3 12h3M12 21v-3M21 12h-3"/><circle cx="12" cy="12" r="4"/></svg><div>Informe uma meta acima dos seguidores atuais para estimar a data de chegada.</div>`;
+  }
+  store("proj",{30:v30,90:v90,365:v365});
+}
+
+/* ---------- Engajamento ---------- */
+function calcEngagement(){
+  const base=$("egBase").value;
+  $("egBaseLabel").textContent=base==="followers"?"Seguidores":"Alcance";
+  const baseV=intV($("egFol").value);
+  const like=intV($("egLike").value),com=intV($("egCom").value),share=intV($("egShare").value),save=intV($("egSave").value);
+  const total=like+com+share+save;
+  $("egTotal").textContent=fmt(total);
+  const pct=baseV>0?(total/baseV*100):0;
+  $("egPct").textContent=pct.toFixed(2).replace(".",",")+"%";
+  const C=326.7;const off=C*(1-Math.min(pct/100,1));
+  $("egRing").style.strokeDashoffset=off;
+  const v=$("egVerdict");
+  let col,txt;
+  if(!baseV){col="#a3e635";txt="Preencha a base de cálculo e as interações para ver o veredito."}
+  else if(pct>=4){col="#2dd4a7";txt="Excelente! O algoritmo tende a ampliar conteúdo com esse desempenho. Agora diversifique formatos para multiplicar."}
+  else if(pct>=2){col="#34d399";txt="Bom desempenho. Teste ganchos mais fortes e CTAs de salvamento para subir mais um degrau."}
+  else if(pct>=1){col="#a3e635";txt="Desempenho médio. Aumente a consistência e peça interação explícita no fim de cada conteúdo."}
+  else{col="#ff6b6b";txt="Sinal de alerta. Reveja o público-alvo, o gancho dos primeiros segundos e o horário de publicação."}
+  v.style.borderColor=col;v.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="${col}" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M5 21c0-4 3-6.5 7-6.5s7 2.5 7 6.5"/></svg><div><b style="color:${col}">${pct.toFixed(2).replace(".",",")}% de engajamento.</b> ${txt}</div>`;
+}
+
+/* ---------- Ideias ---------- */
+const NICHES={
+  "Fitness":"treino, musculação, emagrecimento, hipertrofia, corrida",
+  "Moda e estilo":"look, outfit, tendência, guarda-roupa, streetwear",
+  "Culinária":"receita, almoço, jantar, marmita, gastronomia",
+  "Tecnologia":"IA, aplicativo, celular, softwares, novidades tech",
+  "Viagens":"roteiro, destino, mochilão, hospedagem, trilha",
+  "Games":"jogo, gameplay, dicas, camp, novidades de game",
+  "Finanças":"investimento, renda extra, economia, cartão, imposto",
+  "Beleza":"cuidado com a pele, maquiagem, cabelo, skincare",
+  "Educação":"estudo, vestibular, concurso, idioma, aprendizado",
+  "Lifestyle":"rotina, casa, bem-estar, planejamento, organização",
+  "Empreendedorismo":"negócio, vendas, marketing, cliente, startup",
+  "Pets":"cachorro, gato, adestramento, pet food, veterinário",
+  "Música":"instrumento, cover, produção musical, show",
+  "Arte e desenho":"ilustração, desenho, pintura, processo criativo",
+};
+const IDEA_BANK=[
+  t=>`O guia definitivo de ${t} para quem está começando do zero`,
+  t=>`${cap(t)}: 5 erros que destroem seus resultados`,
+  t=>`O antes e depois de dominar ${t} em 60 dias`,
+  t=>`${cap(t)} não é para todo mundo (e tudo bem)`,
+  t=>`O que ninguém fala sobre ${t}`,
+  t=>`Aprenda ${t} gastando menos de R$ 50 por mês`,
+  t=>`${cap(t)}: do jeito simples vs. do jeito complicado`,
+  t=>`Eu testei 10 métodos de ${t} e só 1 funcionou`,
+  t=>`O checklist de ${t} que eu uso toda semana`,
+  t=>`${cap(t)} para iniciantes: o passo a passo completo`,
+];
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const FORMATS={
+  reel:{name:"Reel",steps:["Gancho forte nos 0–2s: crie tensão ou prometa algo","Apresente a promessa em 1 frase","Desenvolva em 3 momentos rápidos (cenas diferentes)","Reviravolta ou resultado no final","Peça o CTA na tela e em voz alta"]},
+  carrossel:{name:"Carrossel",steps:["Capa com título promissor e 3–5 palavras","Slide 1: o problema do público","Slides 2–3: a solução passo a passo","Slide 4: exemplo prático / resultado","Último slide: resumo + CTA"]},
+  story:{name:"Story",steps:["Pergunta interativa para engajar de cara","Mostre o bastidor ou o processo real","Use enquete ou caixa de perguntas","Feche com CTA para o próximo passo"]},
+  post:{name:"Post",steps:["Uma única ideia central por legenda","Abrir com o maior benefício para o leitor","2–3 parágrafos curtos e diretos","Fechar com pergunta ou CTA claro"]},
+  video:{name:"Vídeo longo",steps:["Intro de até 30s: promessa + agenda","Capítulo 1: contexto e problema","Capítulo 2: o método em 3 passos","Capítulo 3: exemplo real aplicado","Final: resumo, CTA e próximo vídeo"]},
+};
+const CTAS={
+  alcance:"Compartilhe para chegar em quem precisa ver isso.",
+  engajamento:"Comenta aqui: em qual fase você se encontra?",
+  autoridade:"Salve este conteúdo para consultar quando precisar.",
+  vendas:"Chama na DM que eu te mostro como começar.",
+  comunidade:"Marca um amigo que precisa desse empurrão.",
+};
+function genIdea(){
+  const niche=$("idNiche").value;
+  const format=$("idFormat").value;
+  const goal=$("idGoal").value;
+  const topics=NICHES[niche].split(", ");
+  const t=topics[Math.floor(Math.random()*topics.length)];
+  const title=IDEA_BANK[Math.floor(Math.random()*IDEA_BANK.length)](t);
+  const F=FORMATS[format];
+  const hook=HOOK_LIB[Math.floor(Math.random()*HOOK_LIB.length)](t);
+  const cta=CTAS[goal];
+  const extras=["Desafio: tente filmar em 3 takes diferentes e escolha o melhor.","Dica: o pico de atenção está nos 3 primeiros segundos.","Desafio: corte a introdução pela metade e veja o resultado.","Dica: replique em 2 formatos diferentes para comparar."][Math.floor(Math.random()*4)];
+  const goalTip={
+    alcance:"Objetivo de alcance: use palavras que atraem gente fora do seu nicho.",
+    engajamento:"Objetivo de engajamento: termine com uma pergunta fácil de responder.",
+    autoridade:"Objetivo de autoridade: cite dados ou resultados reais.",
+    vendas:"Objetivo de vendas: mostre o resultado antes de mostrar o produto.",
+    comunidade:"Objetivo de comunidade: crie uma série com participação do público.",
+  }[goal];
+  const steps=F.steps.map((s,i)=>`<li>${esc(s)}</li>`).join("");
+  $("ideaOut").innerHTML=`
+    <div class="result-box">
+      <span class="chip pink">${esc(F.name)}</span> <span class="chip blue">${esc(cap(goal))}</span> <span class="chip">${esc(cap(niche))}</span>
+      <button class="btn ghost sm copy-btn" onclick="copyIdea()">Copiar plano</button>
+      <div class="rb-tag">Título sugerido</div>
+      <h4>${esc(title)}</h4>
+      <div class="rb-tag" style="color:var(--a4)">Gancho</div>
+      <p style="margin:4px 0 10px;color:#2e4439">${esc(hook)}</p>
+      <div class="rb-tag">Estrutura (${esc(F.name)})</div>
+      <ol>${steps}</ol>
+      <div class="rb-tag" style="color:var(--good)">CTA</div>
+      <p style="margin:4px 0 8px;color:#116a4a">${esc(cta)}</p>
+      <div class="tip-box" style="margin-top:10px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v3M3 12h3M12 21v-3M21 12h-3"/><circle cx="12" cy="12" r="4"/></svg><div>${esc(goalTip)}<br><b>${esc(extras)}</b></div></div>
+    </div>`;
+  window._lastIdea={title,hook,steps:F.steps,cta};
+  toast("Ideia gerada!");
+}
+function copyIdea(){
+  const i=window._lastIdea;if(!i)return;
+  const txt=`TITULO: ${i.title}\nGANCHO: ${i.hook}\nESTRUTURA:\n${i.steps.map(s=>" - "+s).join("\n")}\nCTA: ${i.cta}`;
+  copyText(txt);
+}
+
+/* ---------- Ganchos ---------- */
+const HOOK_LIB=[
+  t=>`Ninguém te conta isso sobre ${t}…`,
+  t=>`Eu quase destruí meu progresso com ${t} — não repita meu erro.`,
+  t=>`Os 3 erros que mantêm sua conta pequena quando o assunto é ${t}.`,
+  t=>`${cap(t)} funciona assim — e 99% das pessoas fazem o contrário.`,
+  t=>`Se eu começasse do zero com ${t}, faria exatamente isto.`,
+  t=>`O segredo de ${t} que ninguém ensina de graça.`,
+  t=>`${cap(t)}: o jeito certo vs. o jeito que todo mundo faz.`,
+  t=>`Isso mudou como eu encaro ${t} e multiplicou meu alcance.`,
+  t=>`7 verdades desconfortáveis sobre ${t}.`,
+  t=>`A pergunta que ninguém responde sobre ${t} — até agora.`,
+  t=>`${cap(t)} em 30 dias: o antes e o depois.`,
+  t=>`Errei por 2 anos em ${t} até testar esta fórmula.`,
+  t=>`${cap(t)} do zero, sem gastar R$ 1.`,
+  t=>`Você está sabotando seu crescimento em ${t} sem perceber.`,
+  t=>`${cap(t)} não é sorte. É este processo.`,
+  t=>`Pare de fazer ${t} do jeito complicado.`,
+  t=>`O que acontece quando você leva ${t} a sério por 90 dias.`,
+  t=>`3 sinais de que você está pronto para evoluir em ${t}.`,
+  t=>`${cap(t)}: 1 hora por dia muda tudo em um mês.`,
+  t=>`A verdade sobre ${t} que os perfis grandes não falam.`,
+];
+const HOOK_STYLE=["Pergunta","Curiosidade","Erro comum","Lista","Antes e depois","Segredo"];
+function genHooks(){
+  const topic=$("hkTopic").value.trim();
+  if(!topic){toast("Digite um tema primeiro.");return}
+  const t=topic.toLowerCase();
+  const picked=[];
+  for(let i=0;i<10;i++){
+    const f=HOOK_LIB[Math.floor(Math.random()*HOOK_LIB.length)];
+    const h=f(t);
+    if(picked.includes(h)){i--;continue}
+    picked.push(h);
+  }
+  const cards=picked.map((h,i)=>`<div class="hook" onclick="copyHook(${i})"><small>${HOOK_STYLE[i%HOOK_STYLE.length]} — clique para copiar</small>${esc(h)}</div>`).join("");
+  window._hooks=picked;
+  $("hkOut").innerHTML=cards;
+}
+function copyHook(i){if(window._hooks)copyText(window._hooks[i])}
+$("hkTopic").addEventListener("keydown",e=>{if(e.key==="Enter")genHooks()});
+
+/* ---------- Calendário ---------- */
+const DAYS=["Segunda","Terça","Quarta","Quinta","Sexta","Sábado","Domingo"];
+function addCal(){
+  const day=+$("clDay").value,time=$("clTime").value||"—";
+  const title=$("clTitle").value.trim();
+  const format=$("clFormat").value;
+  if(!title){toast("Dê um título para o post.");return}
+  const cal=load("cal",[]);
+  cal.push({id:Date.now(),day,time,title,format});
+  store("cal",cal);renderCal();$("clTitle").value="";
+  toast("Post adicionado ao calendário.");
+}
+function delCal(id){
+  let cal=load("cal",[]);cal=cal.filter(c=>c.id!==id);
+  store("cal",cal);renderCal();
+}
+function renderCal(){
+  const cal=load("cal",[]);
+  $("clCount").textContent=cal.length+" post(s) planejados";
+  let html="";
+  for(let d=0;d<7;d++){
+    const items=cal.filter(c=>c.day===d);
+    html+=`<div class="cal-day"><h5>${DAYS[d]} <span class="count">${items.length}</span></h5>`;
+    items.sort((a,b)=>a.time.localeCompare(b.time)).forEach(c=>{
+      html+=`<div class="cal-item ${c.format}"><div><span class="t">${esc(c.time)}</span> — ${esc(c.title)}</div><button class="del" onclick="delCal(${c.id})" title="Remover">&times;</button></div>`;
+    });
+    html+=`</div>`;
+  }
+  $("calGrid").innerHTML=html;
+}
+
+/* ---------- Bio & Legendas ---------- */
+function genBio(){
+  const name=$("biName").value.trim()||"Seu nome";
+  const niche=$("biNiche").value.trim();
+  const aud=$("biAud").value.trim();
+  const diffs=$("biDiff").value.split(",").map(s=>s.trim()).filter(Boolean).slice(0,4);
+  const cta=$("biCta").value.trim();
+  const mid=niche?niche:aud?aud:"o seu nicho";
+  const variants=[
+    `${name} | ${niche?cap(niche):"conteúdo do seu nicho"}\n${aud?`Para ${aud.toLowerCase()}.\n`:""}${diffs.slice(0,3).map(d=>"• "+d).join("\n")}\n${cta?cta:"Te vejo no próximo post"}`,
+    `${niche?cap(niche)+" que "+"transforma":cap(mid)}\n${aud?`Feito para ${aud.toLowerCase()}.\n`:""}${diffs.slice(0,2).map(d=>"✦ "+d).join("\n")}\n${cta?cta:""}`,
+    `Conteúdo sobre ${mid}\n${diffs.length?diffs.slice(0,3).map(d=>"— "+d).join("\n")+"\n":""}${cta?cta:""}\n${name}`,
+  ];
+  let out="";
+  variants.forEach((v,i)=>{
+    out+=`<div class="result-box" style="white-space:pre-line"><span class="chip blue">Versão ${i+1}</span>
+      <button class="btn ghost sm copy-btn" onclick="copyBio(${i})">Copiar bio</button><p style="margin-top:8px;color:#2e4439">${esc(v)}</p></div>`;
+  });
+  out+=`<div class="tip-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 1 4 10.5c-.7.7-1 1.5-1 2.5h-6c0-1-.3-1.8-1-2.5A6 6 0 0 1 12 3Z"/></svg><div>Bio boa = nicho claro + benefício + 1 prova + 1 chamada para ação. As 3 versões acima seguem esse esqueleto — ajuste o vocabulário para o seu tom.</div></div>`;
+  $("biOut").innerHTML=out;window._bios=variants;
+}
+function copyBio(i){if(window._bios)copyText(window._bios[i])}
+
+const CAPTION_OPENERS={
+  reel:{direto:t=>`Isso é sobre ${t} — e vai direto ao ponto.`,casual:t=>`Falando sério sobre ${t}…`,autoridade:t=>`Antes de tudo: ${t} tem regras claras.`,historia:t=>`Semana passada quase desisti de ${t}.`},
+  carrossel:{direto:t=>`Um resumo direto de ${t}, em alguns deslizes.`,casual:t=>`Reuni o que eu sei sobre ${t} pra você.`,autoridade:t=>`O referencial completo sobre ${t}.`,historia:t=>`Tudo começou quando tentei ${t} da primeira vez.`},
+  story:{direto:t=>`Bastidor de ${t}: sem filtro.`,casual:t=>`Gente, sobre ${t}…`,autoridade:t=>`Como eu aplico ${t} na prática.`,historia:t=>`Isso aconteceu enquanto eu lidava com ${t}.`},
+  post:{direto:t=>`Sobre ${t}, o essencial:`,casual:t=>`Você já pensou em ${t} assim?`,autoridade:t=>`Vamos falar de ${t} com profundidade.`,historia:t=>`Hoje, ao revisar ${t}, me veio uma reflexão.`},
+};
+const CAPTION_MID={
+  direto:["O ponto central: quem domina isso economiza semanas.","A regra é simples: consistência vence intensidade.","Resultado não vem de talento, vem de processo."],
+  casual:["E olha, não é exagero meu — funciona mesmo.","Se eu pudesse voltar no tempo, teria começado assim.","O mais legal é que dá pra fazer todo dia."],
+  autoridade:["Toda estratégia precisa de um critério de avaliação.","Os dados mostram que quem mede, cresce.","Isso não é opinião, é padrão observado."],
+  historia:["No meio do caminho, tive uma virada de chave.","Depois desse dia, nunca mais fiz igual.","E foi aí que entendi o que eu fazia errado."],
+};
+function genCaption(){
+  const format=$("caFormat").value;
+  const tone=$("caTone").value;
+  const topic=$("caTopic").value.trim()||"o tema do seu conteúdo";
+  const cta=$("caCta").value.trim();
+  const versions=[];
+  for(let v=0;v<3;v++){
+    const open=CAPTION_OPENERS[format][tone](topic);
+    const mid=CAPTION_MID[tone][Math.floor(Math.random()*CAPTION_MID[tone].length)];
+    const tip=["Guarda esse para a próxima postagem.","Faz o teste hoje e me conta o resultado.","Isso funciona se você aplicar — não só ler."][Math.floor(Math.random()*3)];
+    versions.push(`${open}\n\n${mid}\n\n${tip}\n\n${cta}`);
+  }
+  let out="";
+  versions.forEach((v,i)=>{
+    out+=`<div class="result-box" style="white-space:pre-line"><span class="chip pink">Legenda ${i+1}</span>
+      <button class="btn ghost sm copy-btn" onclick="copyCaption(${i})">Copiar legenda</button><p style="margin-top:8px;color:#2e4439">${esc(v)}</p></div>`;
+  });
+  $("biOut").innerHTML=out;window._caps=versions;
+}
+function copyCaption(i){if(window._caps)copyText(window._caps[i])}
+
+/* ---------- Auditoria ---------- */
+const AUDIT_ITEMS=[
+  {t:"Bio completa",d:"Nicho, público e chamada para ação claros em até 150 caracteres."},
+  {t:"Foto de perfil memorável",d:"Legível mesmo no tamanho pequeno e consistente com a sua marca."},
+  {t:"Destaques organizados",d:"4 a 6 categorias com capas que seguem um padrão visual."},
+  {t:"Linha editorial definida",d:"Pilares de conteúdo claros (ex: ensinar, mostrar bastidor, vender)."},
+  {t:"Calendário de publicações",d:"Você sabe o que publica esta semana sem improvisar."},
+  {t:"Gancho nos primeiros segundos",d:"Todo conteúdo começa com promessa ou tensão, nunca com \"oi gente\"."},
+  {t:"CTA em quase todo post",d:"8 em cada 10 publicações terminam com um pedido claro de ação."},
+  {t:"Consistência de formatos",d:"Variedade: vídeo curto, carrossel, stories e post ao longo do mês."},
+  {t:"Engajamento ativo",d:"Você responde comentários e interage com seguidores na primeira hora."},
+  {t:"Análise semanal",d:"Você revisa métricas 1x por semana e decide com base em dados."},
+  {t:"Reaproveitamento",d:"Conteúdo que performou vira novo formato ou versão."},
+  {t:"Colaborações",d:"Parcerias com perfis do mesmo nicho pelo menos a cada 15 dias."},
+];
+function renderAudit(){
+  const audit=load("audit",{});
+  const items=AUDIT_ITEMS.map((it,i)=>{
+    const on=!!audit[i];
+    return `<div class="check ${on?"done":""}" onclick="toggleAudit(${i})">
+      <input type="checkbox" ${on?"checked":""} onclick="event.stopPropagation();toggleAudit(${i})">
+      <div><h5>${esc(it.t)}</h5><p>${esc(it.d)}</p></div>
+    </div>`;
+  }).join("");
+  $("auList").innerHTML=items;
+  const done=Object.values(audit).filter(Boolean).length;
+  const pct=Math.round(done/AUDIT_ITEMS.length*100);
+  $("auPct").textContent=pct+"%";
+  const C=326.7;$("auRing").style.strokeDashoffset=C*(1-pct/100);
+  $("auCount").textContent=done+" de "+AUDIT_ITEMS.length+" itens concluídos";
+  const label=$("auLabel");
+  if(pct>=90){label.textContent="Perfil otimizado";label.style.color="#2dd4a7"}
+  else if(pct>=60){label.textContent="Bom caminho";label.style.color="#34d399"}
+  else if(pct>=30){label.textContent="Precisa de ajustes";label.style.color="#a3e635"}
+  else{label.textContent="Comece pelo básico";label.style.color="#ff6b6b"}
+  const undone=AUDIT_ITEMS.filter((_,i)=>!audit[i]).slice(0,3);
+  $("auTip").innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 1 4 10.5c-.7.7-1 1.5-1 2.5h-6c0-1-.3-1.8-1-2.5A6 6 0 0 1 12 3Z"/></svg><div>${undone.length?`Comece por estas 3: <b>${undone.map(u=>u.t).join("</b>, <b>")}.</b> Resolver 3 itens por semana muda seu perfil em um mês.`:"Tudo em dia. Agora o foco é produção constante e análise semanal."}</div>`;
+}
+function toggleAudit(i){
+  const audit=load("audit",{});
+  audit[i]=!audit[i];store("audit",audit);renderAudit();
+}
+function clearAudit(){store("audit",{});renderAudit();toast("Auditoria zerada.")}
+
+/* ---------- Estúdio de Câmera ---------- */
+function rr(c,x,y,w,h,r){
+  c.beginPath();
+  c.moveTo(x+r,y);
+  c.arcTo(x+w,y,x+w,y+h,r);
+  c.arcTo(x+w,y+h,x,y+h,r);
+  c.arcTo(x,y+h,x,y,r);
+  c.arcTo(x,y,x+w,y,r);
+  c.closePath();c.fill();
+}
+/* ---- Acessórios gerados em canvas (100% front-end, sem imagens externas) ---- */
+function makeCanvas(w,h,fn){
+  const cv=document.createElement("canvas");
+  cv.width=w;cv.height=h;
+  fn(cv.getContext("2d"),w,h);
+  return cv;
+}
+function makeHat(){ /* Cartola 220x240 — a aba fica na borda inferior (ancora no topo da cabeça) */
+  return makeCanvas(220,240,(c,w,h)=>{
+    c.fillStyle="#15151f";
+    c.beginPath();c.ellipse(w/2,202,106,27,0,0,Math.PI*2);c.fill();
+    c.fillStyle="#1d1d2b";
+    rr(c,52,28,116,176,12);
+    c.fillStyle="#c22b4b";
+    rr(c,52,160,116,26,8);
+    c.fillStyle="rgba(255,255,255,.09)";
+    rr(c,62,34,16,148,8);
+  });
+}
+function makeCap(){ /* Boné 220x180 */
+  return makeCanvas(220,180,(c,w,h)=>{
+    c.fillStyle="#e0403a";
+    c.beginPath();
+    c.moveTo(26,150);
+    c.quadraticCurveTo(14,38,110,20);
+    c.quadraticCurveTo(206,38,194,150);
+    c.closePath();c.fill();
+    c.strokeStyle="rgba(0,0,0,.25)";c.lineWidth=3;
+    c.beginPath();c.moveTo(110,24);c.lineTo(110,150);c.stroke();
+    c.beginPath();c.moveTo(110,24);c.quadraticCurveTo(78,72,52,150);c.stroke();
+    c.beginPath();c.moveTo(110,24);c.quadraticCurveTo(142,72,168,150);c.stroke();
+    c.fillStyle="#c22b25";
+    c.beginPath();c.arc(110,20,7,0,Math.PI*2);c.fill();
+    c.beginPath();c.ellipse(140,158,74,16,0,0,Math.PI*2);c.fill();
+  });
+}
+/* Helper de ancoragem/rotação: desenha um acessório centrado em (x,y),
+   rotacionado pelo ângulo exato da cabeça (save/translate/rotate/restore). */
+function desenharAcessorio(ctx,img,x,y,largura,altura,angulo){
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.rotate(angulo);
+  ctx.drawImage(img,-largura/2,-altura/2,largura,altura);
+  ctx.restore();
+}
+const FILTERS=[
+  {id:"none",name:"Nenhum",draw:c=>{}},
+  {id:"sunglasses",name:"Óculos escuros",draw:c=>{
+    c.fillStyle="#141419";
+    rr(c,16,31,31,20,7);rr(c,53,31,31,20,7);
+    c.fillRect(44,39,12,6);
+    c.strokeStyle="#141419";c.lineWidth=4;c.lineCap="round";
+    c.beginPath();c.moveTo(16,36);c.lineTo(1,40);c.stroke();
+    c.beginPath();c.moveTo(84,36);c.lineTo(99,40);c.stroke();
+    c.fillStyle="rgba(255,255,255,.35)";
+    c.beginPath();c.ellipse(25,37,8,4,0,0,Math.PI*2);c.fill();
+    c.beginPath();c.ellipse(62,37,8,4,0,0,Math.PI*2);c.fill();
+  }},
+  {id:"dogears",name:"Orelhas de cachorro",draw:c=>{
+    c.fillStyle="#b98d5a";
+    c.beginPath();c.moveTo(2,22);c.bezierCurveTo(-8,-12,18,-16,26,6);c.bezierCurveTo(12,0,7,12,2,22);c.fill();
+    c.beginPath();c.moveTo(98,22);c.bezierCurveTo(108,-12,82,-16,74,6);c.bezierCurveTo(88,0,93,12,98,22);c.fill();
+    c.fillStyle="#d9a86b";
+    c.beginPath();c.moveTo(8,16);c.bezierCurveTo(4,-2,15,-7,20,5);c.bezierCurveTo(14,3,11,10,8,16);c.fill();
+    c.beginPath();c.moveTo(92,16);c.bezierCurveTo(96,-2,85,-7,80,5);c.bezierCurveTo(86,3,89,10,92,16);c.fill();
+  }},
+  {id:"catears",name:"Orelhas de gato",draw:c=>{
+    c.fillStyle="#5a3b74";
+    c.beginPath();c.moveTo(1,22);c.lineTo(14,-6);c.lineTo(28,8);c.closePath();c.fill();
+    c.beginPath();c.moveTo(99,22);c.lineTo(86,-6);c.lineTo(72,8);c.closePath();c.fill();
+    c.fillStyle="#c9f0da";
+    c.beginPath();c.moveTo(8,18);c.lineTo(14,0);c.lineTo(22,10);c.closePath();c.fill();
+    c.beginPath();c.moveTo(92,18);c.lineTo(86,0);c.lineTo(78,10);c.closePath();c.fill();
+  }},
+  {id:"hat",name:"Cartola",anchor:"head",factor:1.05,img:makeHat()},
+  {id:"cap",name:"Boné",anchor:"head",factor:1.0,img:makeCap()},
+  {id:"clown",name:"Nariz de palhaço",draw:c=>{
+    c.fillStyle="#ff3b3b";
+    c.beginPath();c.arc(50,52,10,0,Math.PI*2);c.fill();
+    c.fillStyle="rgba(255,255,255,.65)";
+    c.beginPath();c.arc(45,47,3.2,0,Math.PI*2);c.fill();
+  }},
+  {id:"halo",name:"Halo",draw:c=>{
+    c.strokeStyle="#ffd23f";c.lineWidth=5;c.lineCap="round";
+    c.beginPath();c.ellipse(50,-9,27,9,0,Math.PI,0);c.stroke();
+    c.beginPath();c.ellipse(50,-9,27,9,0,0,Math.PI);c.stroke();
+  }},
+  {id:"bigeyes",name:"Olhos grandes",draw:c=>{
+    c.fillStyle="#fff";c.strokeStyle="#15151f";c.lineWidth=2;
+    c.beginPath();c.arc(25,42,18,0,Math.PI*2);c.fill();c.stroke();
+    c.beginPath();c.arc(75,42,18,0,Math.PI*2);c.fill();c.stroke();
+    c.fillStyle="#3b2f5c";
+    c.beginPath();c.arc(25,45,8,0,Math.PI*2);c.fill();
+    c.beginPath();c.arc(75,45,8,0,Math.PI*2);c.fill();
+    c.fillStyle="#fff";
+    c.beginPath();c.arc(22,40,3,0,Math.PI*2);c.fill();
+    c.beginPath();c.arc(72,40,3,0,Math.PI*2);c.fill();
+  }},
+];
+const camCanvas=()=>$("camCanvas");
+const camCtx=()=>camCanvas().getContext("2d");
+let _curFilter="none",_camStream=null,_micStream=null,_facing="user",_loop=false,_rafC=null,_rafScheduled=false,_rafD=null;
+let _landmarker=null,_faceReady=false,_faceLoading=false,_pts=null,_smAngle=0,_angle=0,_eyeDist=0,_eyeDistS=0,_lastVT=-1;
+let _recording=false,_recC=null,_chunksC=[],_recTimer=null,_recStart=0;
+let _bgAudio=null,_bgCtx=null,_bgDest=null,_bgGain=null;
+
+function renderFilters(){
+  const grid=$("filterGrid");
+  grid.innerHTML=FILTERS.map(f=>`<button class="fbtn ${f.id===_curFilter?"active":""}" onclick="setFilter('${f.id}')">${f.name}</button>`).join("");
+}
+function setFilter(id){
+  _curFilter=id;renderFilters();
+}
+function randomFilter(){
+  const pool=FILTERS.filter(f=>f.id!=="none");
+  setFilter(pool[Math.floor(Math.random()*pool.length)].id);
+  toast("Filtro sorteado!");
+}
+function pickMime(){
+  let mime="";
+  ["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm","video/mp4"].forEach(c=>{
+    if(!mime&&MediaRecorder.isTypeSupported(c))mime=c;
+  });
+  return mime;
+}
+function pickMusic(){ $("musicFile").click(); }
+function onMusicSelected(ev){
+  const f=ev.target.files&&ev.target.files[0];
+  if(!f)return;
+  stopMusic(true);
+  const audio=new Audio(URL.createObjectURL(f));
+  audio.loop=true;
+  audio.volume=.5;
+  let ctx=null,dest=null;
+  try{
+    ctx=new (window.AudioContext||window.webkitAudioContext)();
+    const srcNode=ctx.createMediaElementSource(audio);
+    const gain=ctx.createGain();
+    dest=ctx.createMediaStreamDestination();
+    srcNode.connect(gain);
+    gain.connect(dest);
+    gain.connect(ctx.destination);
+    if(ctx.state==="suspended")ctx.resume();
+  }catch(e){ctx=null;dest=null}
+  audio.play().catch(()=>{});
+  _bgAudio=audio;_bgCtx=ctx;_bgDest=dest;
+  $("musicBtn").textContent="Trocar música";
+  $("musicStopBtn").style.display="inline-flex";
+  $("musicHint").textContent="Tocando: "+f.name+" — entra na gravação.";
+  toast("Música de fundo adicionada!");
+}
+function stopMusic(silent){
+  if(_bgAudio){try{_bgAudio.pause()}catch(e){};try{_bgAudio.src=""}catch(e){};_bgAudio=null}
+  if(_bgCtx){try{_bgCtx.close()}catch(e){};_bgCtx=null}
+  _bgDest=null;
+  if(!silent){
+    $("musicBtn").textContent="Adicionar música";
+    $("musicStopBtn").style.display="none";
+    $("musicHint").textContent="Escolha um arquivo (mp3, ogg, wav) para tocar e sair gravado junto com o vídeo.";
+  }
+}
+function updateStatus(){
+  const cam=_camStream?"ligada":"desligada";
+  const camCount=load("cam",{p:0,v:0});
+  $("camStatus").textContent=`Câmera ${cam} · Fotos: ${camCount.p} · Vídeos: ${camCount.v}`;
+}
+async function toggleCam(){
+  if(_camStream){stopCam();return}
+  await startCam();
+}
+async function startCam(){
+  if(_camStream)return;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    $("camStatus").textContent="Seu navegador não permite acesso à câmera.";
+    return;
+  }
+  try{
+    _camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:_facing,width:{ideal:720}},audio:false});
+    const v=document.createElement("video");
+    v.muted=true;v.playsInline=true;
+    v.srcObject=_camStream;
+    await v.play();
+    window._camVideo=v;
+    try{
+      _micStream=await navigator.mediaDevices.getUserMedia({audio:true});
+    }catch(e){_micStream=null}
+    await initFaceMesh();
+    $("camBtn").textContent="Desligar câmera";
+    $("camBtn").classList.add("danger");
+    _loop=true;scheduleDraw();scheduleDetect();
+    updateStatus();
+    toast("Câmera ligada. Escolha um filtro!");
+  }catch(err){
+    $("camStatus").textContent="Câmera bloqueada ou indisponível. Verifique a permissão do navegador.";
+  }
+}
+function stopCam(){
+  _loop=false;
+  if(_rafC){cancelAnimationFrame(_rafC);_rafC=null}
+  if(_rafD){cancelAnimationFrame(_rafD);_rafD=null}
+  if(_recording)stopRec();
+  if(window._camVideo){window._camVideo.srcObject=null}
+  if(_camStream){_camStream.getTracks().forEach(t=>t.stop());_camStream=null}
+  if(_micStream){_micStream.getTracks().forEach(t=>t.stop());_micStream=null}
+  _pts=null;_smAngle=0;
+  const c=camCtx();c.fillStyle="#060a08";c.fillRect(0,0,camCanvas().width||320,camCanvas().height||240);
+  $("camBtn").textContent="Ligar câmera";
+  $("camBtn").classList.remove("danger");
+  updateStatus();
+}
+async function flipCam(){
+  if(!_camStream){toast("Ligue a câmera primeiro.");return}
+  const wasRec=_recording;
+  if(wasRec)stopRec();
+  const old=_camStream;
+  old.getTracks().forEach(t=>t.stop());
+  _camStream=null;
+  if(window._camVideo){window._camVideo.srcObject=null}
+  _facing=_facing==="user"?"environment":"user";
+  await startCam();
+}
+function fallbackBox(W,H){
+  const bw=Math.min(W,H)*0.42,bh=bw*1.4;
+  return {x:(W-bw)/2,y:H*0.14,w:bw,h:bh};
+}
+/* Agenda um desenho no próximo frame (deduplicado para não empilhar rAFs) */
+function scheduleDraw(){
+  if(_rafScheduled||!_loop)return;
+  _rafScheduled=true;
+  _rafC=requestAnimationFrame(()=>{_rafScheduled=false;drawLoop()});
+}
+/* Carrega o modelo de reconhecimento facial (uma única vez) */
+async function initFaceMesh(){
+  if(_faceLoading)return _faceReady;
+  _faceLoading=true;
+  $("camLoad").classList.add("show");
+  try{
+    if(!_landmarker){
+      const vision=await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.6/vision_bundle.mjs");
+      const resolver=await vision.FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.6/wasm");
+      const opts={
+        baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task"},
+        runningMode:"VIDEO",numFaces:1,outputFaceBlendshapes:false,outputFacialTransformationMatrixes:false
+      };
+      try{
+        _landmarker=await vision.FaceLandmarker.createFromOptions(resolver,{...opts,baseOptions:{...opts.baseOptions,delegate:"GPU"}});
+      }catch(e){
+        _landmarker=await vision.FaceLandmarker.createFromOptions(resolver,{...opts,baseOptions:{...opts.baseOptions,delegate:"CPU"}});
+      }
+    }
+    _faceReady=true;
+  }catch(e){
+    _faceReady=false;
+    $("camLoad").querySelector("b").textContent="Não foi possível carregar o modelo de reconhecimento facial (verifique a internet). Filtros de imagem ficam indisponíveis.";
+  }finally{
+    _faceLoading=false;
+    setTimeout(()=>{const el=$("camLoad");if(el)el.classList.remove("show")},700);
+  }
+  return _faceReady;
+}
+/* Atualiza landmarks/ângulo/escala a partir de um frame detectado e agenda o render via rAF */
+function onResults(lm){
+  if(_loop&&lm&&lm.length){
+    const v=window._camVideo,W=v?v.videoWidth:640,H=v?v.videoHeight:480;
+    _pts=lm.map(p=>({x:(1-p.x)*W,y:p.y*H})); /* O modelo não espelha: inverte x para casar com o canvas selfie */
+    /* Ângulo da cabeça = inclinação da linha entre os centros dos olhos (468/473) */
+    const ex=_pts[468].x-_pts[473].x,ey=_pts[468].y-_pts[473].y;
+    _eyeDist=Math.max(2,Math.hypot(ex,ey));
+    _angle=Math.atan2(ey,ex);
+    /* Suavização exponencial (menos tremida, sem lag perceptível) */
+    _smAngle+=Math.atan2(Math.sin(_angle-_smAngle),Math.cos(_angle-_smAngle))*.4;
+    if(_eyeDistS)_eyeDistS+=(_eyeDist-_eyeDistS)*.4;else _eyeDistS=_eyeDist;
+  }else{
+    _pts=null;
+  }
+  scheduleDraw();
+}
+/* Loop de detecção: chama detectForVideo() de forma síncrona, uma vez por frame novo */
+function detectLoop(){
+  if(!_loop)return;
+  const v=window._camVideo;
+  if(_landmarker&&v&&v.readyState>=2&&!v.paused){
+    const t=v.currentTime;
+    if(t!==_lastVT){
+      _lastVT=t;
+      try{
+        const res=_landmarker.detectForVideo(v,performance.now());
+        onResults(res.faceLandmarks&&res.faceLandmarks[0]);
+      }catch(e){}
+    }
+  }
+  _rafD=requestAnimationFrame(detectLoop);
+}
+function scheduleDetect(){_rafD=requestAnimationFrame(detectLoop)}
+/* Bounding box do rosto a partir de todos os landmarks */
+function faceBoxFromPts(pts){
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  for(const p of pts){
+    if(p.x<x0)x0=p.x;if(p.y<y0)y0=p.y;
+    if(p.x>x1)x1=p.x;if(p.y>y1)y1=p.y;
+  }
+  return {x:x0,y:y0,w:x1-x0,h:y1-y0};
+}
+/* Desenha um filtro de imagem ancorado no topo da cabeça, usando desenharAcessorio() */
+function drawAcessorioFilter(c,f){
+  if(!_pts)return;
+  const faceW=_eyeDistS*2.7; /* largura do rosto ≈ 2.7x a distância entre os olhos */
+  const p=_pts[10]; /* ponto 10 = topo da cabeça (base do chapéu/boné) */
+  const lw=faceW*f.factor,lh=lw*(f.img.height/f.img.width);
+  desenharAcessorio(c,f.img,p.x,p.y-lh*.45,lw,lh,_smAngle);
+}
+/* Loop de render a 60fps (rAF): vídeo espelhado + filtro seguindo o rosto */
+function drawLoop(){
+  const v=window._camVideo;
+  if(!v||v.readyState<2){scheduleDraw();return}
+  const W=v.videoWidth||640,H=v.videoHeight||480;
+  const cv=camCanvas();
+  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+  const c=camCtx();
+  c.save();
+  c.translate(W,0);c.scale(-1,1); /* espelha como selfie */
+  c.drawImage(v,0,0,W,H);
+  c.restore();
+  const f=FILTERS.find(x=>x.id===_curFilter)||FILTERS[0];
+  if(_pts&&f.id!=="none"){
+    if(f.img)drawAcessorioFilter(c,f);
+    else{
+      const box=faceBoxFromPts(_pts);
+      c.save();
+      c.translate(box.x,box.y);
+      c.rotate(_smAngle); /* inclinação da cabeça nos filtros vetoriais */
+      c.scale(box.w/100,box.h/100);
+      f.draw(c);
+      c.restore();
+    }
+  }else{
+    const box=fallbackBox(W,H); /* sem rosto: posição padrão central */
+    if(!f.img){ /* filtros vetoriais funcionam até sem detecção */
+      c.save();
+      c.translate(box.x,box.y);
+      c.scale(box.w/100,box.h/100);
+      f.draw(c);
+      c.restore();
+    }
+  }
+  scheduleDraw();
+}
+function canvasBlob(cv){return new Promise(res=>{if(cv.toBlob)cv.toBlob(res,"image/png");else res(null)})}
+function bumpCam(type){
+  const cam=load("cam",{p:0,v:0});
+  cam[type]++;store("cam",cam);updateStatus();renderHome();
+}
+function snapPhoto(){
+  const cv=camCanvas();
+  if(!_camStream||!cv.width){toast("Ligue a câmera antes de tirar a foto.");return}
+  canvasBlob(cv).then(blob=>{
+    if(!blob)return;
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(blob);
+    a.download="foto-"+Date.now()+".png";
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+    bumpCam("p");
+    toast("Foto baixada! Cole-a no seu post.");
+  });
+}
+async function copyPhoto(){
+  const cv=camCanvas();
+  if(!_camStream||!cv.width){toast("Ligue a câmera antes de copiar a foto.");return}
+  const blob=await canvasBlob(cv);
+  try{
+    if(blob&&navigator.clipboard&&window.ClipboardItem){
+      await navigator.clipboard.write([new ClipboardItem({"image/png":blob})]);
+      toast("Foto copiada! Pode colar onde quiser.");
+    }else{
+      toast("Seu navegador não copia imagem direto. Use o botão Tirar foto.");
+    }
+  }catch(e){toast("Não foi possível copiar. Use o botão Tirar foto.")}
+}
+function toggleRec(){
+  if(_recording){stopRec();return}
+  if(!_camStream){toast("Ligue a câmera para gravar.");return}
+  const cv=camCanvas();
+  if(!cv.captureStream){toast("Seu navegador não suporta gravação de vídeo aqui.");return}
+  const stream=cv.captureStream(30);
+  if(_micStream&&_micStream.getAudioTracks().length){
+    _micStream.getAudioTracks().forEach(t=>stream.addTrack(t));
+  }
+  if(_bgDest&&_bgDest.stream.getAudioTracks().length){
+    _bgDest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
+  }
+  _recC=new MediaRecorder(stream,{mimeType:pickMime()||undefined,videoBitsPerSecond:5000000});
+  _chunksC=[];
+  _recC.ondataavailable=e=>{if(e.data.size>0)_chunksC.push(e.data)};
+  _recC.onstop=()=>{
+    const type=(pickMime()&&pickMime().startsWith("video/mp4"))?"video/mp4":"video/webm";
+    const ext=type==="video/mp4"?"mp4":"webm";
+    const blob=new Blob(_chunksC,{type});
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(blob);
+    a.download="video-"+Date.now()+"."+ext;
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+    bumpCam("v");
+    toast("Vídeo salvo! ("+ext.toUpperCase()+")");
+  };
+  _recC.start();
+  _recording=true;
+  _recStart=Date.now();
+  $("recBtn").textContent="Parar gravação";
+  $("recBtn").classList.remove("danger");
+  _recTimer=setInterval(()=>{
+    const s=Math.floor((Date.now()-_recStart)/1000);
+    $("recTimer").textContent="Gravando "+String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")+"...";
+  },200);
+}
+function stopRec(){
+  if(!_recording)return;
+  _recording=false;
+  if(_recTimer){clearInterval(_recTimer);_recTimer=null}
+  $("recBtn").textContent="Gravar vídeo";
+  $("recBtn").classList.add("danger");
+  $("recTimer").textContent="";
+  if(_recC&&_recC.state!=="inactive"){
+    setTimeout(()=>{try{_recC.stop()}catch(e){}},100);
+  }
+}
+
+/* ---------- Init ---------- */
+function populateNiche(){
+  const sel=$("idNiche");
+  sel.innerHTML=Object.keys(NICHES).map(n=>`<option value="${n}">${n}</option>`).join("");
+}
+function renderAll(){
+  renderName();renderHome();renderCal();renderAudit();calcEngagement();
+}
+function init(){
+  populateNiche();renderFilters();renderAll();bumpStreak();
+}
+init();
+</script>
+</body>
+</html>
